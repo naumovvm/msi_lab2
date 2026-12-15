@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'meals_by_category_screen.dart';
 import '../models/category.dart';
 import '../services/meal_api_service.dart';
 import '../widgets/category_card.dart';
@@ -114,7 +115,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         return CategoryCard(
           category: category,
           onTap: () {
-            debugPrint('Selected category: ${category.name}');
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => MealsByCategoryScreen(category: category),
+              ),
+            );
           },
         );
       },
