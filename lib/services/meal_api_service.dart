@@ -28,6 +28,23 @@ class MealApiService {
     }
   }
 
+  Future<MealDetail> fetchRandomMeal() async {
+    final response = await http.get(Uri.parse('$_baseUrl/random.php'));
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> data = json.decode(response.body);
+      final List<dynamic>? mealsJson = data['meals'];
+      if (mealsJson == null || mealsJson.isEmpty) {
+        throw Exception('Random recipe not found');
+      }
+      return MealDetail.fromJson(mealsJson.first);
+    } else {
+      throw Exception(
+        'Failed to load random recipe (Status: ${response.statusCode})',
+      );
+    }
+  }
+
   Future<List<Category>> fetchCategories() async {
     final response = await http.get(Uri.parse('$_baseUrl/categories.php'));
 

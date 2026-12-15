@@ -5,14 +5,19 @@ import '../models/meal_detail.dart';
 import '../services/meal_api_service.dart';
 
 class MealDetailScreen extends StatefulWidget {
-  final String mealId;
+  final String? mealId;
   final String mealName;
+  final bool isRandom;
 
   const MealDetailScreen({
     super.key,
-    required this.mealId,
+    this.mealId,
     required this.mealName,
-  });
+    this.isRandom = false,
+  }) : assert(
+         isRandom || mealId != null,
+         'mealId must be provided when isRandom is false',
+       );
 
   @override
   State<MealDetailScreen> createState() => _MealDetailScreenState();
@@ -25,7 +30,9 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _mealDetailFuture = _apiService.fetchMealDetail(widget.mealId);
+    _mealDetailFuture = widget.isRandom
+        ? _apiService.fetchRandomMeal()
+        : _apiService.fetchMealDetail(widget.mealId!);
   }
 
   Future<void> _openYoutube(String url) async {
@@ -42,7 +49,22 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.mealName), centerTitle: true),
+      appBar: AppBar(
+        title: Text(widget.mealName),
+        centerTitle: true,
+        actions: [
+          if (widget.isRandom)
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: 'Another Random Recipe',
+              onPressed: () {
+                setState(() {
+                  _mealDetailFuture = _apiService.fetchRandomMeal();
+                });
+              },
+            ),
+        ],
+      ),
       body: FutureBuilder<MealDetail>(
         future: _mealDetailFuture,
         builder: (context, snapshot) {

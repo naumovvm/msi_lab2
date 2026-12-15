@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'meals_by_category_screen.dart';
 import '../models/category.dart';
 import '../services/meal_api_service.dart';
 import '../widgets/category_card.dart';
+import 'meals_by_category_screen.dart';
+import 'meal_detail_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -65,7 +66,27 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Meal Categories'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Meal Categories'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shuffle),
+            tooltip: 'Random Recipe of the Day',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const MealDetailScreen(
+                    mealName: 'Random Recipe',
+                    isRandom: true,
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
